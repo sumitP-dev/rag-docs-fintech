@@ -1,0 +1,25 @@
+# Runs on every `git commit`. Security hooks first.
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: 2ca41cc1372d1e939a6a879f18cdc19fc1cac1ce  # frozen: v8.30.0
+    hooks:
+      - id: gitleaks            # scans staged changes for API keys, tokens, passwords
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c  # frozen: v6.0.0
+    hooks:
+      - id: detect-private-key
+      - id: check-added-large-files   # stops PDFs / model weights sneaking in
+        args: ["--maxkb=500"]
+      - id: check-merge-conflict
+      - id: check-yaml
+      - id: check-toml
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: 38633d9dcfcefeec97cfd6ca7d3466f08dd696d4  # frozen: v0.17.7
+    hooks:
+      - id: ruff-check              # includes bandit "S" security rules
+        args: [--fix]
+      - id: ruff-format
