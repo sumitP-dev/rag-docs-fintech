@@ -23,3 +23,13 @@ repos:
       - id: ruff-check              # includes bandit "S" security rules
         args: [--fix]
       - id: ruff-format
+
+  - repo: local
+    hooks:
+      # "Trojan Source" (CVE-2021-42574): invisible / bidi-override chars make
+      # code read differently than it runs. Escapes only, so this file stays clean.
+      - id: no-hidden-unicode
+        name: block invisible/bidi unicode characters
+        language: pygrep
+        entry: '(?:\xe2\x80[\x8b-\x8f\xaa-\xae]|\xe2\x81[\xa0-\xa4\xa6-\xa9]|\xef\xbb\xbf)'
+        types: [text]
