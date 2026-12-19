@@ -1,0 +1,55 @@
+# ─── Secrets (security: never commit) ──────────────────────────────
+# Real keys live only in .env; .env.example (no values) IS committed.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+credentials*.json
+service-account*.json
+
+# ─── Data (security + licensing) ───────────────────────────────────
+# Source PDFs stay local. Statements must be synthetic, but we still
+# don't commit generated ones — the generator script is the source of truth.
+data/raw/**
+!data/raw/**/
+!data/raw/**/.gitkeep
+data/processed/
+*.pdf
+!tests/fixtures/**/*.pdf
+
+# Model caches / embeddings dumps (large, reproducible)
+.cache/
+models/
+*.npy
+*.parquet
+
+# ─── Python ────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# ─── Local DB volumes / logs ───────────────────────────────────────
+pgdata/
+*.log
+
+# ─── Node (Phase 7) ────────────────────────────────────────────────
+node_modules/
+.next/
+web/.env*.local
+
+# ─── OS / editor ───────────────────────────────────────────────────
+.DS_Store
+.idea/
+.vscode/
