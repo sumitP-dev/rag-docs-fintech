@@ -1,0 +1,15 @@
+# Weekly PRs for vulnerable/outdated dependencies.
+version: 2
+updates:
+  - package-ecosystem: "uv"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "github-actions" # keeps the pinned SHAs above up to date
+    directory: "/"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "docker" # pgvector image in docker-compose.yml
+    directory: "/"
+    schedule:
+      interval: "weekly"

@@ -1,0 +1,40 @@
+# Server-side backstop: local pre-commit hooks can be skipped (--no-verify),
+# this cannot. Runs on every push and pull request.
+name: ci
+
+on:
+  push:
+  pull_request:
+
+# Least privilege: the token can only read the repo.
+permissions:
+  contents: read
+
+jobs:
+  security-and-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      # Actions pinned to full commit SHAs: a moved or hijacked tag can't swap the code.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # full history, so the secret scan covers every commit
+          persist-credentials: false # don't leave the token in .git/config
+
+      - name: Secret scan (entire git history)
+        run: |
+          # go install verifies the module against sum.golang.org (tamper check).
+          go install github.com/zricethezav/gitleaks/v8@v8.30.0
+          "$(go env GOPATH)/bin/gitleaks" git --redact --no-banner --verbose .
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Install dependencies (exactly as locked)
+        run: uv sync --locked
+
+      - name: Lint, format and file checks
+        # gitleaks hook only scans staged files, so it is covered by the step above.
+        run: SKIP=gitleaks uv run pre-commit run --all-files --show-diff-on-failure
+
+      - name: Tests (DB tests skip, no database in CI yet)
+        run: uv run pytest -q
