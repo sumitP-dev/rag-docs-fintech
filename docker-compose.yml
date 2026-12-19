@@ -1,0 +1,30 @@
+services:
+  db:
+    # Pinned version (not :latest) so a clean clone gets the same DB.
+    # 0.8.7 chosen over the 8-day-old 1.0.0 for stability (Dec 2026).
+    image: pgvector/pgvector:0.8.7-pg16-bookworm
+    container_name: findocs-db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-findocs}
+      # No fallback: compose refuses to start without a password in .env.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (cp .env.example .env)}
+      POSTGRES_DB: ${POSTGRES_DB:-findocs}
+    ports:
+      # Security: localhost only. Plain "5432:5432" listens on ALL interfaces,
+      # exposing the DB to anyone on your network.
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Runs once, on first start with an empty volume.
+      - ./src/findocs/db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  pgdata:
