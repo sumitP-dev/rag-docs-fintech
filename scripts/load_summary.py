@@ -34,6 +34,8 @@ def main() -> int:
             f"{e.id:<32} {e.type:<10} {doc.pdf.page_count:>5} {len(doc.empty_pages):>5} "
             f"{doc.total_chars:>9,}  {avg:>7,}"
         )
+        if doc.garbled_lines:
+            print(f"{'':<32} ⚠ dropped {doc.garbled_lines} unreadable line(s) (broken font map)")
         if doc.empty_pages and len(doc.empty_pages) > doc.pdf.page_count // 2:
             print(f"{'':<32} ⚠ mostly empty: probably a scanned PDF (needs OCR)")
 

@@ -5,6 +5,7 @@ from findocs.ingest import manifest as manifest_mod
 from findocs.ingest.loaders import (
     clean_text,
     find_repeated_edge_lines,
+    is_garbled,
     load_pdf,
     strip_edge_lines,
 )
@@ -43,8 +44,28 @@ def entry_for(file):
 
 
 def test_clean_text_removes_invisible_and_control_chars():
-    hidden = "Fee is ₹500​‮\x07 per year"
-    assert clean_text(hidden) == "Fee is ₹500 per year"
+    # Escapes, not literal characters: invisible chars in source code are
+    # themselves a review hazard.
+    hidden = "Fee is \u20b9500\u200b\u202e per year"
+    assert clean_text(hidden) == "Fee is \u20b9500 per year"
+
+
+def test_control_chars_become_spaces_not_glue():
+    # Seen in ICICI's MITC: \x03 used as the word separator.
+    assert clean_text("Annual\x03Fee\x07waived") == "Annual Fee waived"
+
+
+@pytest.mark.parametrize(
+    "line, garbled",
+    [
+        ("\u00ee\u0191\u0113\u0199 \u01c5\u013f\u01a5\u013a \u0160\u016b", True),  # ICICI sample
+        ("Annual fee: Rs. 500 + GST", False),
+        ("Caf\u00e9 Coffee Day voucher", False),  # é is Latin-1, not Latin Extended
+        ("\u0132", False),  # too short to judge
+    ],
+)
+def test_is_garbled(line, garbled):
+    assert is_garbled(line) is garbled
 
 
 def test_clean_text_folds_ligatures_and_collapses_whitespace():

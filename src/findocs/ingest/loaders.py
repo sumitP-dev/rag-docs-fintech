@@ -26,8 +26,14 @@ MIN_PAGES_FOR_REPEAT_DETECTION = 3  # with 1-2 pages, "repeated" means nothing
 # Invisible characters: zero-width chars and bidi overrides. Humans can't see
 # them, the LLM can — so they could hide instructions (prompt injection) or
 # make two identical-looking strings differ.
-_INVISIBLE = re.compile("[​-‏‪-‮⁠-⁤⁦-⁩﻿]")
+_INVISIBLE = re.compile(r"[\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]")
 _CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+
+# Broken font maps: some PDFs (seen in ICICI's MITC) map glyphs to the wrong
+# Unicode, producing lines like "îƑēƙ ǅĿƥĺ". Latin Extended-A/B letters are
+# rare in English bank documents, so a line where >30% of letters are in that
+# range is garbage. Measured: 0.00 on 7 of 8 MITCs, up to 0.43 on broken pages.
+GARBLED_LINE_RATIO = 0.3
 
 
 @dataclass(frozen=True)
@@ -43,6 +49,7 @@ class LoadedDocument:
     pdf: CheckedPDF
     pages: list[Page]  # non-empty pages only
     empty_pages: list[int]  # page numbers dropped as empty
+    garbled_lines: int = 0  # lines dropped because their text was unreadable
 
     @property
     def total_chars(self) -> int:
@@ -54,7 +61,9 @@ def clean_text(text: str) -> str:
     # matches what users type. ₹ and other symbols are unaffected.
     text = unicodedata.normalize("NFKC", text)
     text = _INVISIBLE.sub("", text)
-    text = _CONTROL.sub("", text)
+    # Space, not "": some PDFs use control chars as word separators, and
+    # deleting them would glue words together ("annualfee").
+    text = _CONTROL.sub(" ", text)
     lines = [re.sub(r"[ \t]+", " ", ln).strip() for ln in text.splitlines()]
     # Collapse runs of blank lines to one; keep single blank lines because
     # they often separate clauses, which structure-aware chunking will use.
@@ -63,6 +72,14 @@ def clean_text(text: str) -> str:
         if ln or (out and out[-1]):
             out.append(ln)
     return "\n".join(out).strip()
+
+
+def is_garbled(line: str) -> bool:
+    letters = [ch for ch in line if ch.isalpha()]
+    if len(letters) < 4:  # too short to judge
+        return False
+    weird = sum(1 for ch in letters if 0x100 <= ord(ch) <= 0x24F)
+    return weird / len(letters) > GARBLED_LINE_RATIO
 
 
 def _line_key(line: str) -> str:
@@ -107,12 +124,16 @@ def load_pdf(entry: ManifestEntry) -> LoadedDocument:
     checked = check_pdf(entry.path)  # safety checks before parsing
 
     raw_pages: list[list[str]] = []
+    garbled = 0
     with pymupdf.open(checked.path, filetype="pdf") as doc:
         for page in doc:
             # sort=True orders text blocks top-to-bottom, left-to-right, which
             # fixes the jumbled reading order some bank PDFs produce.
             text = page.get_text("text", sort=True)[:MAX_CHARS_PER_PAGE]
-            raw_pages.append(clean_text(text).splitlines())
+            lines = clean_text(text).splitlines()
+            kept = [ln for ln in lines if not is_garbled(ln)]
+            garbled += len(lines) - len(kept)
+            raw_pages.append(kept)
 
     repeated = find_repeated_edge_lines(raw_pages)
     pages: list[Page] = []
@@ -124,4 +145,6 @@ def load_pdf(entry: ManifestEntry) -> LoadedDocument:
         else:
             pages.append(Page(doc_id=entry.id, page_number=number, text=text))
 
-    return LoadedDocument(entry=entry, pdf=checked, pages=pages, empty_pages=empty)
+    return LoadedDocument(
+        entry=entry, pdf=checked, pages=pages, empty_pages=empty, garbled_lines=garbled
+    )
