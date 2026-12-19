@@ -1,0 +1,56 @@
+[project]
+name = "findocs"
+version = "0.1.0"
+description = "RAG assistant for Indian financial documents with cited answers"
+authors = [{ name = "sumitP-dev" }]
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "psycopg[binary]>=3.3.10",
+    "pydantic-settings>=2.16.4",
+    "pymupdf>=2.3",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.6,<0.14.0"]
+build-backend = "uv_build"
+
+# ─── Ruff: lint + format ───────────────────────────────────────────
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = [
+    "E", "F", "W",  # pycodestyle + pyflakes
+    "I",            # import sorting
+    "B",            # bugbear: likely bugs
+    "UP",           # modern syntax
+    "S",            # bandit: security (SQL injection, hardcoded secrets, unsafe yaml/pickle…)
+]
+
+[tool.ruff.lint.per-file-ignores]
+# tests: assert is the point of pytest; fake credentials (S105/S106) are fixtures
+"tests/**" = ["S101", "S105", "S106"]
+
+# ─── Pytest ────────────────────────────────────────────────────────
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = ["db: needs the Postgres container running"]
+filterwarnings = [
+    # Noise from PyMuPDF's SWIG bindings, not our code. Narrow on purpose.
+    "ignore:builtin type (SwigPyPacked|SwigPyObject|swigvarlink) has no __module__:DeprecationWarning",
+]
+
+# ─── Mypy (lenient, per CLAUDE.md) ─────────────────────────────────
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "pre-commit>=4.7.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+]
