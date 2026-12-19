@@ -5,6 +5,7 @@ description = "RAG assistant for Indian financial documents with cited answers"
 authors = [{ name = "sumitP-dev" }]
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "httpx>=0.29.0",
     "psycopg[binary]>=3.3.10",
     "pydantic-settings>=2.16.4",
     "pymupdf>=2.3",

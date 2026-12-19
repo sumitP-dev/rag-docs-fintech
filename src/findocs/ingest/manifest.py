@@ -33,6 +33,11 @@ ALLOWED_SOURCE_DOMAINS = frozenset(
         # RBI-mandated .bank.in domains (banks are migrating to these). Listed one
         # by one on purpose: allowing all of "bank.in" would trust every bank.
         "hdfc.bank.in",
+        "axis.bank.in",  # axisbank.com PDFs 301-redirect here (seen Dec 2026)
+        "icici.bank.in",
+        "idfcfirst.bank.in",
+        "au.bank.in",
+        "kotak.bank.in",
     }
 )
 
@@ -49,6 +54,21 @@ def is_allowed_domain(host: str) -> bool:
     return any(host == d or host.endswith("." + d) for d in ALLOWED_SOURCE_DOMAINS)
 
 
+def validate_source_url(url: str) -> str:
+    """Single source of truth for "is this URL safe to cite and to download from".
+
+    Used by the manifest AND by the downloader on every redirect hop.
+    """
+    u = urlparse(url)
+    if u.scheme != "https" or not u.hostname or u.username or u.password:
+        raise ValueError("URL must be a plain https URL")
+    if u.port not in (None, 443):
+        raise ValueError("URL must use the default https port")
+    if not is_allowed_domain(u.hostname):
+        raise ValueError(f"domain not in ALLOWED_SOURCE_DOMAINS: {u.hostname}")
+    return url
+
+
 class ManifestEntry(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)  # typos in keys fail loudly
 
@@ -63,14 +83,7 @@ class ManifestEntry(BaseModel):
     @field_validator("source_url")
     @classmethod
     def _official_https_only(cls, v: str | None) -> str | None:
-        if v is None:
-            return v
-        u = urlparse(v)
-        if u.scheme != "https" or not u.hostname or u.username or u.password:
-            raise ValueError("source_url must be a plain https URL")
-        if not is_allowed_domain(u.hostname):
-            raise ValueError(f"domain not in ALLOWED_SOURCE_DOMAINS: {u.hostname}")
-        return v
+        return None if v is None else validate_source_url(v)
 
     @field_validator("file")
     @classmethod
