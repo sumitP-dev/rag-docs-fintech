@@ -9,7 +9,7 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
-  - package-ecosystem: "docker" # pgvector image in docker-compose.yml
+  - package-ecosystem: "docker-compose" # pgvector image (no Dockerfile in this repo)
     directory: "/"
     schedule:
       interval: "weekly"
