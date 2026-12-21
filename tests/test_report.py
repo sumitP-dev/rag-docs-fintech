@@ -1,7 +1,7 @@
 import re
 
-import pymupdf
 import pytest
+from pdf_helpers import make_pdf
 
 from findocs.ingest import manifest as manifest_mod
 from findocs.ingest.loaders import load_pdf
@@ -15,9 +15,7 @@ PAYLOAD = '<script>alert("x")</script><img src=x onerror=alert(1)>'
 def malicious_doc(tmp_path, monkeypatch):
     monkeypatch.setattr(manifest_mod, "RAW_DIR", tmp_path)
     (tmp_path / "mitc").mkdir()
-    pdf = pymupdf.open()
-    pdf.new_page().insert_textbox(pymupdf.Rect(50, 50, 550, 800), f"Annual fee {PAYLOAD}")
-    pdf.save(tmp_path / "mitc" / "evil.pdf")
+    make_pdf(tmp_path / "mitc" / "evil.pdf", [f"Annual fee {PAYLOAD}"])
     entry = ManifestEntry(
         id="evil-doc",
         title=f"Evil {PAYLOAD}",
