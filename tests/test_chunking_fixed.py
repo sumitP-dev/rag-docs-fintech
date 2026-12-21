@@ -7,11 +7,6 @@ import pytest
 from findocs.ingest.chunking import PAGE_SEPARATOR, Chunk, chunk_fixed
 from findocs.ingest.loaders import Page
 
-# [LEARN] scaffold: while chunk_fixed only raises NotImplementedError these
-# tests count as "expected failures", so CI stays green. Any OTHER failure
-# (a wrong implementation) fails for real. Remove this line once implemented.
-pytestmark = pytest.mark.xfail(raises=NotImplementedError, reason="[LEARN] not implemented yet")
-
 
 def pages_of(*texts: str, first_page: int = 1, doc: str = "doc-a") -> list[Page]:
     return [Page(doc_id=doc, page_number=first_page + i, text=t) for i, t in enumerate(texts)]

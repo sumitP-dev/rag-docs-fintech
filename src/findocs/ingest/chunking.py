@@ -7,6 +7,7 @@ fees lands on the late-fee paragraph. Too small, though, and a chunk loses the
 context it needs ("Rs. 500" — for what?). Chunk size is that tradeoff.
 """
 
+import bisect
 from dataclasses import dataclass, field
 
 from findocs.ingest.loaders import Page
@@ -34,7 +35,7 @@ class Chunk:
 def chunk_fixed(
     pages: list[Page], size: int = DEFAULT_SIZE, overlap: int = DEFAULT_OVERLAP
 ) -> list[Chunk]:
-    """[LEARN] Fixed-size character chunks with overlap, keeping page numbers.
+    """Fixed-size character chunks with overlap, keeping page numbers.
 
     The idea
     --------
@@ -77,4 +78,47 @@ def chunk_fixed(
     3. Loop `start` from 0 in steps of `size - overlap`; take
        `text[start:start + size]`; break once `start + size >= len(text)`.
     """
-    raise NotImplementedError("Your turn: implement chunk_fixed (see docstring + hints)")
+    # 1. Validate first. overlap >= size would make step <= 0 and loop forever.
+    if size <= 0 or not 0 <= overlap < size:
+        raise ValueError(f"need 0 < size and 0 <= overlap < size, got {size=}, {overlap=}")
+    if len({p.doc_id for p in pages}) > 1:
+        raise ValueError("chunk_fixed takes the pages of exactly one document")
+    if not pages:
+        return []
+
+    # 2. Join pages, remembering where each page starts in the joined text.
+    #    Separator chars sit before the next page's start, so bisect assigns
+    #    them to the previous page, as the contract requires.
+    starts: list[int] = []
+    numbers: list[int] = []
+    offset = 0
+    for p in pages:
+        starts.append(offset)
+        numbers.append(p.page_number)
+        offset += len(p.text) + len(PAGE_SEPARATOR)
+    text = PAGE_SEPARATOR.join(p.text for p in pages)
+    if not text.strip():
+        return []
+
+    def page_at(char_offset: int) -> int:
+        return numbers[bisect.bisect_right(starts, char_offset) - 1]
+
+    # 3. Slide a window of `size` chars, moving `step` chars each time.
+    doc_id, strategy, step = pages[0].doc_id, f"fixed_{size}_{overlap}", size - overlap
+    chunks: list[Chunk] = []
+    start = 0
+    while True:
+        piece = text[start : start + size]
+        chunks.append(
+            Chunk(
+                doc_id=doc_id,
+                chunk_index=len(chunks),
+                text=piece,
+                page_start=page_at(start),
+                page_end=page_at(start + len(piece) - 1),
+                strategy=strategy,
+            )
+        )
+        if start + size >= len(text):  # this window reached the end
+            return chunks
+        start += step
