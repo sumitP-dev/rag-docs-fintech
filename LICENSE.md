@@ -1,9 +1,3 @@
-Required Notice: Copyright (c) 2026 sumitP-dev (https://github.com/sumitP-dev). All rights reserved except as granted below.
-
-This project is licensed for **noncommercial use only**. Commercial use of any kind requires prior written permission from the copyright holder.
-
----
-
 # PolyForm Noncommercial License 1.0.0
 
 <https://polyformproject.org/licenses/noncommercial/1.0.0>
