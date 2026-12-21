@@ -17,6 +17,7 @@ Dependencies keep their own licenses (see `uv.lock`). Notable:
 
 | Package | License | Note |
 |---|---|---|
-| PyMuPDF | AGPL-3.0 or commercial | **Under review**: AGPL terms conflict with a noncommercial-only license. A switch to a permissive PDF library is planned. |
+| pypdfium2 (PDFium) | BSD-3-Clause / Apache-2.0 | PDF text extraction |
+| reportlab | BSD | Synthetic statement PDFs |
 | psycopg | LGPL-3.0 | Used as an unmodified library |
 | httpx, pydantic, pydantic-settings | BSD / MIT | Permissive |

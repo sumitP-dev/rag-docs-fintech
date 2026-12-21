@@ -56,7 +56,7 @@ LLM/RAG systems. Teach while building (see "Working rules").
 | Embeddings | `sentence-transformers`, `BAAI/bge-small-en-v1.5` (local, free) | Swappable later; compare against an API model in evals |
 | Reranker | Cross-encoder `BAAI/bge-reranker-base` | Standard second-stage reranking |
 | LLM | Anthropic Claude via the official `anthropic` SDK, model from `LLM_MODEL` env var | |
-| PDF parsing | PyMuPDF (`pymupdf`) | Keeps page numbers for citations |
+| PDF parsing | `pypdfium2` (read) + `reportlab` (write) | Keeps page numbers; permissive licenses (PyMuPDF is AGPL, which conflicts with the noncommercial license) |
 | Validation | Pydantic v2 | Typed schemas everywhere |
 | Quality | pytest, ruff, mypy (lenient) | |
 | Frontend (Phase 7) | Next.js + Tailwind in `web/` | Developer's strength — make the demo look great |
