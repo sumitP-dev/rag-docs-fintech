@@ -4,6 +4,7 @@ name: ci
 
 on:
   push:
+    branches: [main] # feature branches get CI through their pull request
   pull_request:
 
 # Least privilege: the token can only read the repo.
