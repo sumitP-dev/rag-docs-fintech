@@ -1,11 +1,3 @@
-{"id":"stmt-01","title":"Kestrel Card Services credit card statement, Jan 2026 (synthetic)","type":"statement","bank":"Kestrel Card Services","date":"2026-01-15","file":"statements/stmt-01.pdf"}
-{"id":"stmt-02","title":"Kestrel Card Services credit card statement, Feb 2026 (synthetic)","type":"statement","bank":"Kestrel Card Services","date":"2026-02-14","file":"statements/stmt-02.pdf"}
-{"id":"stmt-03","title":"Banyan Bank credit card statement, Mar 2026 (synthetic)","type":"statement","bank":"Banyan Bank","date":"2026-03-16","file":"statements/stmt-03.pdf"}
-{"id":"stmt-04","title":"Banyan Bank credit card statement, Apr 2026 (synthetic)","type":"statement","bank":"Banyan Bank","date":"2026-04-15","file":"statements/stmt-04.pdf"}
-{"id":"stmt-05","title":"Banyan Bank credit card statement, May 2026 (synthetic)","type":"statement","bank":"Banyan Bank","date":"2026-05-15","file":"statements/stmt-05.pdf"}
-{"id":"stmt-06","title":"Kestrel Card Services credit card statement, Jun 2026 (synthetic)","type":"statement","bank":"Kestrel Card Services","date":"2026-06-14","file":"statements/stmt-06.pdf"}
-{"id":"stmt-07","title":"Banyan Bank credit card statement, Jul 2026 (synthetic)","type":"statement","bank":"Banyan Bank","date":"2026-07-14","file":"statements/stmt-07.pdf"}
-{"id":"stmt-08","title":"Banyan Bank credit card statement, Aug 2026 (synthetic)","type":"statement","bank":"Banyan Bank","date":"2026-08-13","file":"statements/stmt-08.pdf"}
 {"id":"hdfc-cc-mitc","title":"HDFC Bank Credit Cards – Most Important Terms and Conditions","type":"mitc","bank":"HDFC Bank","source_url":"https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/mitc-1-64.pdf","file":"mitc/hdfc-cc-mitc.pdf"}
 {"id":"axis-cc-mitc","title":"Axis Bank Credit Cards – Most Important Terms and Conditions","type":"mitc","bank":"Axis Bank","source_url":"https://www.axis.bank.in/docs/default-source/default-document-library/mitc-credit-cards.pdf","file":"mitc/axis-cc-mitc.pdf"}
 {"id":"sbi-card-mitc","title":"SBI Card – Most Important Terms and Conditions","type":"mitc","bank":"SBI Card","source_url":"https://www.sbicard.com/sbi-card-en/assets/docs/pdf/most-important-terms-and-conditions/mitc-english.pdf","file":"mitc/sbi-card-mitc.pdf"}
@@ -14,3 +6,11 @@
 {"id":"idfc-cc-mitc","title":"IDFC FIRST Bank Credit Cards – Most Important Terms and Conditions","type":"mitc","bank":"IDFC FIRST Bank","source_url":"https://www.idfcfirst.bank.in/MITC.pdf","file":"mitc/idfc-cc-mitc.pdf"}
 {"id":"au-cc-mitc","title":"AU Small Finance Bank Credit Cards – MITC with Schedule of Charges","type":"mitc","bank":"AU Small Finance Bank","source_url":"https://www.au.bank.in/credit-cards/mitc(with-schedule-of-charges).pdf","file":"mitc/au-cc-mitc.pdf"}
 {"id":"kotak-infinite-kfs","title":"Kotak Infinite Credit Card – Key Fact Statement","type":"mitc","bank":"Kotak Mahindra Bank","source_url":"https://www.kotak.bank.in/content/dam/Kotak/files/key-fact-statement/Kotak-Infinite-Credit-Card.pdf","file":"mitc/kotak-infinite-kfs.pdf"}
+{"id":"stmt-01","title":"Kestrel Card Services credit card statement, Jan 2026 (synthetic)","type":"statement","bank":"Kestrel Card Services","date":"2026-01-15","file":"statements/stmt-01.pdf"}
+{"id":"stmt-02","title":"Kestrel Card Services credit card statement, Feb 2026 (synthetic)","type":"statement","bank":"Kestrel Card Services","date":"2026-02-14","file":"statements/stmt-02.pdf"}
+{"id":"stmt-03","title":"Banyan Bank credit card statement, Mar 2026 (synthetic)","type":"statement","bank":"Banyan Bank","date":"2026-03-16","file":"statements/stmt-03.pdf"}
+{"id":"stmt-04","title":"Banyan Bank credit card statement, Apr 2026 (synthetic)","type":"statement","bank":"Banyan Bank","date":"2026-04-15","file":"statements/stmt-04.pdf"}
+{"id":"stmt-05","title":"Banyan Bank credit card statement, May 2026 (synthetic)","type":"statement","bank":"Banyan Bank","date":"2026-05-15","file":"statements/stmt-05.pdf"}
+{"id":"stmt-06","title":"Kestrel Card Services credit card statement, Jun 2026 (synthetic)","type":"statement","bank":"Kestrel Card Services","date":"2026-06-14","file":"statements/stmt-06.pdf"}
+{"id":"stmt-07","title":"Banyan Bank credit card statement, Jul 2026 (synthetic)","type":"statement","bank":"Banyan Bank","date":"2026-07-14","file":"statements/stmt-07.pdf"}
+{"id":"stmt-08","title":"Banyan Bank credit card statement, Aug 2026 (synthetic)","type":"statement","bank":"Banyan Bank","date":"2026-08-13","file":"statements/stmt-08.pdf"}

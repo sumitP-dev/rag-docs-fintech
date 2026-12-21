@@ -1,8 +1,8 @@
 """Downloader tests. No real network: httpx.MockTransport plays the server."""
 
 import httpx
-import pymupdf
 import pytest
+from pdf_helpers import pdf_bytes as _pdf_bytes
 
 from findocs.ingest import fetch, pdf_safety
 from findocs.ingest.fetch import FetchError, fetch_pdf
@@ -11,11 +11,7 @@ OK_URL = "https://www.hdfc.bank.in/docs/mitc.pdf"
 
 
 def pdf_bytes() -> bytes:
-    doc = pymupdf.open()
-    doc.new_page().insert_text((72, 72), "Most Important Terms and Conditions")
-    data = doc.tobytes()
-    doc.close()
-    return data
+    return _pdf_bytes(["Most Important Terms and Conditions"])
 
 
 def client_for(handler) -> httpx.Client:

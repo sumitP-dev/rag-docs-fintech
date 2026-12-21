@@ -9,10 +9,10 @@ import unicodedata
 from collections import Counter
 from dataclasses import dataclass
 
-import pymupdf
+import pypdfium2 as pdfium
 
 from findocs.ingest.manifest import ManifestEntry
-from findocs.ingest.pdf_safety import CheckedPDF, check_pdf
+from findocs.ingest.pdf_safety import CheckedPDF, check_pdf, visible_page_text
 
 MAX_CHARS_PER_PAGE = 100_000  # a dense A4 page is ~5k chars; 20x headroom
 MIN_CHARS_PER_PAGE = 20  # below this a page is treated as empty (scan or blank)
@@ -125,15 +125,20 @@ def load_pdf(entry: ManifestEntry) -> LoadedDocument:
 
     raw_pages: list[list[str]] = []
     garbled = 0
-    with pymupdf.open(checked.path, filetype="pdf") as doc:
-        for page in doc:
-            # sort=True orders text blocks top-to-bottom, left-to-right, which
-            # fixes the jumbled reading order some bank PDFs produce.
-            text = page.get_text("text", sort=True)[:MAX_CHARS_PER_PAGE]
+    doc = pdfium.PdfDocument(checked.path)
+    try:
+        for i in range(len(doc)):
+            page = doc[i]
+            try:
+                text = visible_page_text(page)[:MAX_CHARS_PER_PAGE]
+            finally:
+                page.close()
             lines = clean_text(text).splitlines()
             kept = [ln for ln in lines if not is_garbled(ln)]
             garbled += len(lines) - len(kept)
             raw_pages.append(kept)
+    finally:
+        doc.close()
 
     repeated = find_repeated_edge_lines(raw_pages)
     pages: list[Page] = []

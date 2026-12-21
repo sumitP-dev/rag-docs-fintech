@@ -92,16 +92,19 @@ def test_only_fictional_banks_and_masked_cards():
 
 
 def test_rendered_pdf_has_watermark_and_masked_card(tmp_path):
-    import pymupdf
+    import pypdfium2 as pdfium
 
+    from findocs.ingest.pdf_safety import visible_page_text
     from findocs.synthetic.render import WATERMARK, render_pdf
 
     s = generate(1)[0]
     path = tmp_path / "s.pdf"
     render_pdf(s, path)
-    with pymupdf.open(path) as doc:
-        for page in doc:
-            assert WATERMARK in page.get_text()  # every page, survives text extraction
-        text = "".join(p.get_text() for p in doc)
+    doc = pdfium.PdfDocument(path)
+    pages = [visible_page_text(doc[i]) for i in range(len(doc))]
+    doc.close()
+    for page_text in pages:
+        assert WATERMARK in page_text  # every page, survives text extraction
+    text = "".join(pages)
     assert s.masked_card in text
     assert str(s.total_due.quantize(Decimal("0.01"))) in text.replace(",", "")

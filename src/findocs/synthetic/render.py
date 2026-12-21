@@ -1,14 +1,17 @@
-"""Render a synthetic Statement to PDF, watermarked on every page."""
+"""Render a synthetic Statement to PDF, watermarked on every page (reportlab, BSD)."""
 
 from decimal import Decimal
 from pathlib import Path
 
-import pymupdf
+from reportlab.lib.pagesizes import A4
+from reportlab.pdfgen import canvas
 
 from findocs.synthetic.statements import Statement
 
 WATERMARK = "SYNTHETIC - NOT A REAL STATEMENT"
-PAGE_BOTTOM = 780
+PAGE_W, PAGE_H = A4
+TOP_MARGIN = 60
+BOTTOM_LIMIT = 780  # measured from the top, like reading a page
 
 
 def _rs(x: Decimal) -> str:
@@ -42,25 +45,32 @@ def statement_lines(s: Statement) -> list[tuple[str, int]]:
     return lines
 
 
-def _new_page(doc: pymupdf.Document) -> pymupdf.Page:
-    page = doc.new_page()
-    # Watermark as real text (not an image), so it shows in extracted text.
+def _watermark(c: canvas.Canvas) -> None:
+    # Real text (not an image), so it shows in extracted text too.
     # Note: on docs of 3+ pages the loader strips it as a repeated header; the
     # reliable "this is synthetic" signal is doc_type='statement' in the DB.
-    page.insert_text((50, 30), WATERMARK, fontsize=9, color=(0.6, 0, 0))
-    page.insert_text((50, 820), WATERMARK, fontsize=9, color=(0.6, 0, 0))
-    return page
+    c.setFillColorRGB(0.6, 0, 0)
+    c.setFont("Helvetica", 9)
+    c.drawString(50, PAGE_H - 30, WATERMARK)
+    c.drawString(50, PAGE_H - 820, WATERMARK)
+    c.setFillColorRGB(0, 0, 0)
 
 
 def render_pdf(s: Statement, path: Path) -> None:
-    doc = pymupdf.open()
-    page, y = _new_page(doc), 60
+    # invariant=1: no timestamps or random IDs, so the same statement always
+    # produces byte-identical PDFs (reproducible data, stable sha256).
+    c = canvas.Canvas(str(path), pagesize=A4, invariant=1)
+    c.setTitle(f"{s.bank} statement {s.id}")
+    c.setSubject(WATERMARK)
+    _watermark(c)
+    y = TOP_MARGIN
     for text, size in statement_lines(s):
-        if y > PAGE_BOTTOM:
-            page, y = _new_page(doc), 60
-        font = "cour" if text[:2].isdigit() else "helv"  # monospace keeps the table aligned
-        page.insert_text((50, y), text, fontsize=size, fontname=font)
+        if y > BOTTOM_LIMIT:
+            c.showPage()
+            _watermark(c)
+            y = TOP_MARGIN
+        font = "Courier" if text[:2].isdigit() else "Helvetica"  # monospace keeps the table aligned
+        c.setFont(font, size)
+        c.drawString(50, PAGE_H - y, text)
         y += size + 8
-    doc.set_metadata({"title": f"{s.bank} statement {s.id}", "subject": WATERMARK})
-    doc.save(path, garbage=3, deflate=True)
-    doc.close()
+    c.save()

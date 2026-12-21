@@ -1,19 +1,15 @@
 import hashlib
 
-import pymupdf
 import pytest
+from pdf_helpers import make_pdf as _make_pdf
 
 from findocs.ingest import pdf_safety
 from findocs.ingest.pdf_safety import UnsafePDFError, check_pdf
 
 
-def make_pdf(path, pages=2, **save_kwargs):
-    doc = pymupdf.open()
-    for i in range(pages):
-        doc.new_page().insert_text((72, 72), f"Page {i + 1} text")
-    doc.save(path, **save_kwargs)
-    doc.close()
-    return path
+def make_pdf(path, pages=2, user_password=None):
+    texts = [f"Page {i + 1} text" for i in range(pages)]
+    return _make_pdf(path, texts, user_password=user_password)
 
 
 def test_valid_pdf_passes_with_correct_hash(tmp_path):
@@ -65,12 +61,7 @@ def test_too_many_pages_rejected(tmp_path, monkeypatch):
 
 
 def test_encrypted_pdf_rejected(tmp_path):
-    p = make_pdf(
-        tmp_path / "locked.pdf",
-        encryption=pymupdf.PDF_ENCRYPT_AES_256,
-        owner_pw="owner-test",
-        user_pw="user-test",
-    )
+    p = make_pdf(tmp_path / "locked.pdf", user_password="user-test")
     with pytest.raises(UnsafePDFError, match="encrypted"):
         check_pdf(p)
 
