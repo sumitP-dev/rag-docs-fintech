@@ -3,6 +3,9 @@ name = "findocs"
 version = "0.1.0"
 description = "RAG assistant for Indian financial documents with cited answers"
 authors = [{ name = "sumitP-dev" }]
+license = { file = "LICENSE.md" }
+# Blocks accidental `uv publish` / twine upload to PyPI: PyPI rejects this classifier.
+classifiers = ["Private :: Do Not Upload"]
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "httpx>=0.29.0",
@@ -32,6 +35,8 @@ select = [
 [tool.ruff.lint.per-file-ignores]
 # tests: assert is the point of pytest; fake credentials (S105/S106) are fixtures
 "tests/**" = ["S101", "S105", "S106"]
+# inline CSS string: long lines are fine there
+"src/findocs/viz/report.py" = ["E501"]
 
 # ─── Pytest ────────────────────────────────────────────────────────
 [tool.pytest.ini_options]
